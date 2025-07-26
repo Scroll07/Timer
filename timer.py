@@ -3,20 +3,20 @@ import tkinter as tk
 import pygame
 import os
 from tkinter import ttk
-import pydirectinput
-
-
-
+from pathlib import Path
+import random 
 #-----------------------------------ЗВУК ------------------------------------------------------------
 pygame.mixer.init() #<------------- ЗВУК
-script_directory = os.path.dirname(os.path.abspath(__file__))
-sounds_folder_name = 'sounds'
-notification_sound_file = 'notification.mp3'
-way1_to_mp3 = os.path.join(script_directory, sounds_folder_name, notification_sound_file)
-sound_of_maks = 'sound_of_maks.mp3'
-way2_to_mp3 = os.path.join(script_directory, sounds_folder_name, sound_of_maks)    
+BASE_DIR = Path(__file__).resolve().parent
+SOUNDS_PATH = BASE_DIR / 'sounds'
+sounds_files = [file.name for file in SOUNDS_PATH.iterdir()]
+def play_random_sounds():
+    global sounds_files
+    random_sound = random.choice(sounds_files)
+    random_sound_way = SOUNDS_PATH / random_sound
+    pygame.mixer.music.load(random_sound_way)
+    pygame.mixer.music.play()
 #------------------------------------------------------------------------------------------
-
 
 no_timer_label_exist = False
 timer_ID = 1
@@ -64,12 +64,7 @@ def timer_is_starting():
     window.after(3000, show_mess.destroy)
 
     #Звук
-    play_sound(way1_to_mp3)
-
-def play_sound(way_to_mp3):
-    pygame.mixer.music.load(way_to_mp3)
-    pygame.mixer.music.play()
-
+    play_random_sounds()
 
 #С ИНПУТА НА ИНПУТ
 def on_field_change(var, next_widget, limit, *args):
@@ -302,7 +297,7 @@ class ActiveTimer:
         window.after(5000, popup_window.destroy)
 
         #Звук
-        play_sound(way1_to_mp3)
+        play_random_sounds()
 
     def timer_id(self):
         global timer_ID
